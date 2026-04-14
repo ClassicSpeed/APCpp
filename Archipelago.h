@@ -93,7 +93,7 @@ void AP_DeathLinkSend(const std::string &cause = "");
 /* Message Management Types */
 
 enum struct AP_MessageType {
-    Plaintext, ItemSend, ItemRecv, Hint, Countdown
+    Plaintext, ItemSend, ItemRecv, Hint, Countdown, Chat, PlayerConnection, GoalReached
 };
 
 struct AP_Message {
@@ -244,6 +244,8 @@ void AP_SendBounce(AP_Bounce);
 
 // Receive Bounced packages. Disables automatic DeathLink management
 void AP_RegisterBouncedCallback(std::function<void(AP_Bounce)> f_bounced);
+
+void AP_SetTags(std::vector<std::string> tags);
 
 /* Gifting API Types */
 

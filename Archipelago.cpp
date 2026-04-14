@@ -931,7 +931,32 @@ bool parse_response(std::string msg, std::string &request) {
                 msg->timer = root[i]["countdown"].asInt();
                 msg->text = root[i]["data"][0]["text"].asString();
                 messageQueue.push_back(msg);
-            } else {
+            }
+            else if (printType == "Chat" || printType == "ServerChat")
+            {
+                AP_Message* msg = new AP_Message;
+                msg->type = AP_MessageType::Chat;
+                msg->text = root[i]["data"][0]["text"].asString();
+                messageQueue.push_back(msg);
+            }
+            else if (printType == "Join" || printType == "Part")
+            {
+                printf("AP: Connection!\n");
+                AP_Message* msg = new AP_Message;
+                msg->type = AP_MessageType::PlayerConnection;
+                msg->text = root[i]["data"][0]["text"].asString();
+                messageQueue.push_back(msg);
+            }
+            else if (printType == "Goal")
+            {
+                printf("AP: Connection!\n");
+                AP_Message* msg = new AP_Message;
+                msg->type = AP_MessageType::GoalReached;
+                msg->text = root[i]["data"][0]["text"].asString();
+                messageQueue.push_back(msg);
+            }
+            else
+            {
                 AP_Message* msg = new AP_Message;
                 msg->text = "";
                 for (auto itr : root[i]["data"]) {
@@ -1172,4 +1197,15 @@ AP_NetworkPlayer getPlayer(int team, std::string name) {
         "ERR"
     };
     return ERR_Player;
+}
+
+void AP_SetTags(std::vector<std::string> tags)
+{
+    Json::Value req_t;
+    req_t[0]["cmd"] = "ConnectUpdate";
+    for (int i = 0; i < tags.size(); i++)
+    {
+        req_t[0]["tags"][i] = tags[i].c_str();
+    }
+    APSend(writer.write(req_t));
 }
