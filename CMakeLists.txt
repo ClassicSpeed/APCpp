@@ -7,7 +7,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-add_library(APCpp SHARED Archipelago.cpp Archipelago_DataStorageSim.cpp Archipelago_Gifting.cpp)
+option(APCPP_BUILD_SHARED "Build APCpp as a shared library" OFF)
+
+if (APCPP_BUILD_SHARED)
+    set(APCPP_LIBRARY_TYPE SHARED)
+else()
+    set(APCPP_LIBRARY_TYPE STATIC)
+endif()
+
+add_library(APCpp ${APCPP_LIBRARY_TYPE} Archipelago.cpp Archipelago_DataStorageSim.cpp Archipelago_Gifting.cpp)
 set_target_properties(APCpp PROPERTIES PUBLIC_HEADER Archipelago.h)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
@@ -65,7 +73,10 @@ endif (MINGW OR NOT ZLIB_FOUND)
 
 set(IXWEBSOCKET_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(IXWebSocket)
-include_directories(IXWebSocket)
+target_include_directories(APCpp PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/IXWebSocket
+)
 target_link_libraries(APCpp ixwebsocket)
 
 if (MINGW)
