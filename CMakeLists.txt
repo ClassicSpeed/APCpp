@@ -71,6 +71,20 @@ if (MINGW OR NOT ZLIB_FOUND)
     add_library(ZLIB::ZLIB ALIAS zlibstatic)
 endif (MINGW OR NOT ZLIB_FOUND)
 
+# IXWebSocket links against `Crypt32` on WIN32.
+# On Linux-hosted MinGW toolchains, library filenames are case-sensitive (`libcrypt32.a`).
+if (MINGW AND NOT TARGET Crypt32)
+    find_library(CRYPT32_LIBRARY NAMES crypt32)
+    if (CRYPT32_LIBRARY)
+        add_library(Crypt32 UNKNOWN IMPORTED)
+        set_target_properties(Crypt32 PROPERTIES IMPORTED_LOCATION "${CRYPT32_LIBRARY}")
+    else()
+        # Fallback: let the linker resolve using the lowercase MinGW import lib name.
+        add_library(Crypt32 INTERFACE IMPORTED)
+        target_link_libraries(Crypt32 INTERFACE crypt32)
+    endif()
+endif()
+
 set(IXWEBSOCKET_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(IXWebSocket)
 target_include_directories(APCpp PUBLIC
